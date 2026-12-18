@@ -1,5 +1,6 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+﻿<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lost & Found Kampus</title>
+<meta name="description" content="Portal Lost & Found Kampus untuk melaporkan dan menemukan barang hilang.">
 <style>
 :root{--ink:#17233B;--bg:#EEF1F5;--tag:#FFC83D;--lost:#C8372D;--found:#1E7F5C;--line:#C9D1DC}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 "Trebuchet MS",Verdana,sans-serif;background:var(--bg);color:var(--ink)}
@@ -15,65 +16,127 @@ label{display:block;margin-top:12px;font-weight:bold}input,select,textarea{width
 .item-card{background:#fff;border:1px solid var(--line);border-left:8px solid var(--lost);border-radius:4px;padding:12px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
 .item-card.ditemukan{border-left-color:var(--found)}.item-card div{flex:1}.item-card small{color:#51607A}
 .badge{font-size:14px;font-weight:bold;color:#fff;background:var(--lost);padding:1px 8px;border-radius:3px}.badge.ditemukan{background:var(--found)}
-.badge.selesai{background:#51607A}.hidden{display:none}
+.badge.selesai{background:#51607A}.hidden{display:none}.muted{color:#51607A;font-size:14px}
+.empty{padding:24px;text-align:center;color:#51607A;background:#fff;border:1px dashed var(--line);border-radius:6px}
 </style></head><body>
 <header><h1>Lost <span>&</span> Found Kampus</h1>
 <nav><button id="nav-home">Beranda</button><button id="nav-report">Lapor barang</button>
 <button id="nav-login">Masuk</button><button id="nav-register">Daftar</button><button id="nav-logout" class="hidden">Keluar</button></nav></header>
 <main>
+<p class="muted" id="welcome"></p>
 <section id="view-home"><div class="bar"><input id="search-q" placeholder="Cari barang, lokasi, atau deskripsi">
 <select id="filter-type"><option value="">Semua jenis</option><option value="hilang">Hilang</option><option value="ditemukan">Ditemukan</option></select>
 <select id="filter-category"><option value="">Semua kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select>
 <button id="search-btn">Cari</button></div><div id="items-list"></div></section>
 
 <section id="view-register" class="panel hidden"><h2>Buat akun</h2>
-<label>Nama<input id="reg-name"></label><label>Email<input id="reg-email"></label>
-<label>Kata sandi<input id="reg-password" type="password"></label><br><button id="reg-submit">Daftar</button><div id="reg-msg" class="msg"></div></section>
+<label>Nama<input id="reg-name"></label><label>Email<input id="reg-email" type="email"></label>
+<label>Kata sandi<input id="reg-password" type="password"></label><p class="muted">Demo lokal: data akun tersimpan di browser ini.</p><button id="reg-submit">Daftar</button><div id="reg-msg" class="msg"></div></section>
 
 <section id="view-login" class="panel hidden"><h2>Masuk</h2>
-<label>Email<input id="login-email"></label><label>Kata sandi<input id="login-password" type="password"></label>
+<label>Email<input id="login-email" type="email"></label><label>Kata sandi<input id="login-password" type="password"></label>
 <br><button id="login-submit">Masuk</button><div id="login-msg" class="msg"></div></section>
 
 <section id="view-report" class="panel hidden"><h2>Lapor barang</h2>
 <label>Jenis laporan<select id="rep-type"><option value="hilang">Saya kehilangan barang</option><option value="ditemukan">Saya menemukan barang</option></select></label>
-<label>Nama barang<input id="rep-title"></label>
+<label>Nama barang<input id="rep-title" maxlength="100"></label>
 <label>Kategori<select id="rep-category"><option value="">Pilih kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select></label>
 <label>Lokasi<input id="rep-location"></label><label>Tanggal<input id="rep-date" type="date"></label>
-<label>Deskripsi<textarea id="rep-desc" rows="3"></textarea></label><br><button id="rep-submit">Kirim laporan</button><div id="rep-msg" class="msg"></div></section>
+<label>Deskripsi<textarea id="rep-desc" rows="3" placeholder="Ciri-ciri barang, warna, merek, dll."></textarea></label><br><button id="rep-submit">Kirim laporan</button><div id="rep-msg" class="msg"></div></section>
 
 <section id="view-detail" class="panel hidden"><div id="detail-body"></div>
 <div id="claim-box"><label>Pesan untuk pelapor<textarea id="claim-message" rows="3" placeholder="Jelaskan ciri barang untuk membuktikan kepemilikan"></textarea></label>
 <br><button id="claim-submit">Kirim klaim</button></div><button id="resolve-btn" class="hidden">Tandai selesai</button>
-<div id="detail-msg" class="msg"></div></section>
+<div id="detail-msg" class="msg"></div><br><button id="back-btn" style="background:#e7ebf0;color:var(--ink)">Kembali</button></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);let token=localStorage.getItem('token'),current=null;
+const $=id=>document.getElementById(id);
+const DBKEY='lfk_db_v1';
+function loadDB(){try{return JSON.parse(localStorage.getItem(DBKEY))||{users:[],items:[],claims:[]}}catch(e){return {users:[],items:[],claims:[]}}}
+function saveDB(db){localStorage.setItem(DBKEY,JSON.stringify(db))}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
+async function hashPw(p){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+let token=localStorage.getItem('lfk_token'),currentUser=JSON.parse(localStorage.getItem('lfk_user')||'null'),current=null;
 const views=['home','register','login','report','detail'];
 function show(v){views.forEach(x=>$('view-'+x).classList.toggle('hidden',x!==v));
-  $('nav-login').classList.toggle('hidden',!!token);$('nav-register').classList.toggle('hidden',!!token);$('nav-logout').classList.toggle('hidden',!token)}
-async function api(p,m='GET',b){const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},body:b?JSON.stringify(b):undefined});
-  return{ok:r.ok,data:await r.json()}}
-function say(id,res,okText){const e=$(id);e.className='msg '+(res.ok?'ok':'err');e.textContent=res.ok?okText:res.data.error}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function loadItems(){const qs=new URLSearchParams({q:$('search-q').value,type:$('filter-type').value,category:$('filter-category').value});
-  const {data}=await api('/items?'+qs);
-  $('items-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}" id="item-${i.id}"><div><strong>${esc(i.title)}</strong><br>
-  <small>${esc(i.category)} di ${esc(i.location)}, ${esc(i.date)}</small></div><span class="badge ${i.status==='selesai'?'selesai':i.type}">${i.status==='selesai'?'Selesai':i.type==='hilang'?'Hilang':'Ditemukan'}</span>
-  <button class="btn-detail" onclick="openItem(${i.id})">Lihat detail</button></div>`).join(''):'<p id="empty-msg">Belum ada laporan yang cocok. Coba kata kunci lain atau buat laporan baru.</p>'}
-async function openItem(id){const {data:i}=await api('/items/'+id);current=i;$('detail-msg').textContent='';
-  $('detail-body').innerHTML=`<h2 id="detail-title">${esc(i.title)}</h2><p id="detail-info">${i.type==='hilang'?'Hilang':'Ditemukan'} - ${esc(i.category)} - ${esc(i.location)} - ${esc(i.date)}<br>Dilaporkan oleh ${esc(i.ownerName)}. Status: <b id="detail-status">${i.status}</b></p><p>${esc(i.description)}</p>`+
-  (i.claims?`<h3>Klaim masuk</h3>${i.claims.length?i.claims.map(c=>`<p class="claim-row"><b>${esc(c.from)}</b>: ${esc(c.message)}</p>`).join(''):'<p>Belum ada klaim.</p>'}`:'');
-  $('resolve-btn').classList.toggle('hidden',!i.claims);$('claim-box').classList.toggle('hidden',!!i.claims);show('detail')}
-$('nav-home').onclick=()=>{show('home');loadItems()};$('nav-report').onclick=()=>show('report');
+  $('nav-login').classList.toggle('hidden',!!token);$('nav-register').classList.toggle('hidden',!!token);$('nav-logout').classList.toggle('hidden',!token);
+  $('welcome').textContent=token&&currentUser?('Masuk sebagai '+currentUser.name):'Portal laporan barang hilang & ditemukan kampus.'}
+function say(id,ok,msg){const e=$(id);e.className='msg '+(ok?'ok':'err');e.textContent=msg}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function needLogin(){if(token&&currentUser)return true;say('rep-msg',false,'Silakan masuk terlebih dahulu.');show('login');return false}
+
+function loadItems(){const db=loadDB();const q=$('search-q').value.toLowerCase().trim(),type=$('filter-type').value,cat=$('filter-category').value;
+  const data=db.items.filter(i=>(!type||i.type===type)&&(!cat||i.category===cat)&&(!q||(i.title+' '+i.description+' '+i.location).toLowerCase().includes(q)))
+    .sort((a,b)=>b.id-a.id);
+  $('items-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}"><div><strong>${esc(i.title)}</strong><br>
+  <small>${esc(i.category)} &bull; ${esc(i.location)} &bull; ${esc(i.date)}</small></div><span class="badge ${i.status==='selesai'?'selesai':i.type}">${i.status==='selesai'?'Selesai':i.type==='hilang'?'Hilang':'Ditemukan'}</span>
+  <button onclick="openItem(${i.id})">Lihat detail</button></div>`).join(''):'<div class="empty" id="empty-msg">Belum ada laporan yang cocok. Coba kata kunci lain atau buat laporan baru.</div>'}
+
+function openItem(id){const db=loadDB();const i=db.items.find(x=>x.id===id);if(!i){show('home');loadItems();return}current=i;$('detail-msg').textContent='';
+  const claims=db.claims.filter(c=>c.itemId===i.id);
+  const isOwner=token&&currentUser&&currentUser.id===i.owner;
+  $('detail-body').innerHTML=`<h2 id="detail-title">${esc(i.title)}</h2><p id="detail-info"><span class="badge ${i.status==='selesai'?'selesai':i.type}">${i.status==='selesai'?'Selesai':i.type==='hilang'?'Hilang':'Ditemukan'}</span>
+  <span class="muted"> &nbsp; ${esc(i.category)} &bull; ${esc(i.location)} &bull; ${esc(i.date)}</span></p>
+  <p>Dilaporkan oleh <b>${esc(i.ownerName)}</b>. Status: <b id="detail-status">${esc(i.status)}</b></p>
+  <p>${esc(i.description)||'<span class="muted">(Tidak ada deskripsi)</span>'}</p>`+
+  (isOwner?`<h3>Klaim masuk</h3>${claims.length?claims.map(c=>`<p class="claim-row" style="background:#f7f8fa;padding:10px;border-radius:4px"><b>${esc(c.from)}</b>: ${esc(c.message)}</p>`).join(''):'<p class="muted">Belum ada klaim.</p>'}`:'');
+  $('resolve-btn').classList.toggle('hidden',!(isOwner&&i.status!=='selesai'));
+  $('claim-box').classList.toggle('hidden',!!isOwner || i.status==='selesai');
+  $('claim-message').value='';show('detail')}
+
+$('nav-home').onclick=()=>{show('home');loadItems()};
+$('nav-report').onclick=()=>{if(!needLogin())return;show('report')};
 $('nav-login').onclick=()=>show('login');$('nav-register').onclick=()=>show('register');
-$('nav-logout').onclick=()=>{token=null;localStorage.removeItem('token');show('home')};
+$('nav-logout').onclick=()=>{token=null;currentUser=null;localStorage.removeItem('lfk_token');localStorage.removeItem('lfk_user');show('home');loadItems()};
+$('back-btn').onclick=()=>{show('home');loadItems()};
 $('search-btn').onclick=loadItems;
-$('reg-submit').onclick=async()=>say('reg-msg',await api('/register','POST',{name:$('reg-name').value,email:$('reg-email').value,password:$('reg-password').value}),'Akun berhasil dibuat. Silakan masuk.');
-$('login-submit').onclick=async()=>{const r=await api('/login','POST',{email:$('login-email').value,password:$('login-password').value});
-  say('login-msg',r,'Berhasil masuk');if(r.ok){token=r.data.token;localStorage.setItem('token',token);setTimeout(()=>{show('home');loadItems()},600)}};
-$('rep-submit').onclick=async()=>{const r=await api('/items','POST',{type:$('rep-type').value,title:$('rep-title').value,category:$('rep-category').value,location:$('rep-location').value,date:$('rep-date').value,description:$('rep-desc').value});
-  say('rep-msg',r,'Laporan berhasil dikirim')};
-$('claim-submit').onclick=async()=>say('detail-msg',await api('/items/'+current.id+'/claim','POST',{message:$('claim-message').value}),'Klaim terkirim ke pelapor');
-$('resolve-btn').onclick=async()=>{const r=await api('/items/'+current.id+'/resolve','PATCH');say('detail-msg',r,'Laporan ditandai selesai');if(r.ok)openItem(current.id)};
+$('search-q').addEventListener('keydown',e=>{if(e.key==='Enter')loadItems()});
+
+$('reg-submit').onclick=async()=>{const name=$('reg-name').value.trim(),email=$('reg-email').value.trim().toLowerCase(),password=$('reg-password').value;
+  if(!name||!email||!password)return say('reg-msg',false,'Nama, email, dan kata sandi wajib diisi');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return say('reg-msg',false,'Format email tidak valid');
+  if(password.length<6)return say('reg-msg',false,'Kata sandi minimal 6 karakter');
+  const db=loadDB(); if(db.users.some(u=>u.email===email))return say('reg-msg',false,'Email sudah terdaftar');
+  db.users.push({id:uid(),name,email,pw:await hashPw(password)}); saveDB(db);
+  say('reg-msg',true,'Akun berhasil dibuat. Silakan masuk.'); $('reg-password').value=''; };
+
+$('login-submit').onclick=async()=>{const email=$('login-email').value.trim().toLowerCase(),password=$('login-password').value;
+  const db=loadDB(); const u=db.users.find(x=>x.email===email&&x.pw===await hashPw(password));
+  if(!u)return say('login-msg',false,'Email atau kata sandi salah');
+  token='local-'+uid(); currentUser={id:u.id,name:u.name,email:u.email};
+  localStorage.setItem('lfk_token',token); localStorage.setItem('lfk_user',JSON.stringify(currentUser));
+  say('login-msg',true,'Berhasil masuk'); setTimeout(()=>{show('home');loadItems()},400)};
+
+$('rep-submit').onclick=async()=>{if(!needLogin())return;
+  const type=$('rep-type').value,title=$('rep-title').value.trim(),category=$('rep-category').value,location=$('rep-location').value.trim(),date=$('rep-date').value,description=$('rep-desc').value.trim();
+  if(!['hilang','ditemukan'].includes(type))return say('rep-msg',false,'Jenis laporan harus hilang atau ditemukan');
+  if(!title||title.length>100)return say('rep-msg',false,'Nama barang wajib diisi (maksimal 100 karakter)');
+  if(!category||!location||!date)return say('rep-msg',false,'Kategori, lokasi, dan tanggal wajib diisi');
+  if(new Date(date)>new Date(new Date().toDateString()))return say('rep-msg',false,'Tanggal tidak boleh di masa depan');
+  const db=loadDB(); db.items.unshift({id:uid(),type,title,category,location,date,description,owner:currentUser.id,ownerName:currentUser.name,status:'terbuka'}); saveDB(db);
+  ['rep-title','rep-location','rep-desc'].forEach(id=>$(id).value=''); $('rep-category').value=''; $('rep-date').value='';
+  say('rep-msg',true,'Laporan berhasil dikirim.'); loadItems(); };
+
+$('claim-submit').onclick=()=>{if(!token||!currentUser){show('login');return}
+  const db=loadDB(); const it=db.items.find(i=>i.id===current.id); if(!it)return say('detail-msg',false,'Laporan tidak ditemukan');
+  if(it.owner===currentUser.id)return say('detail-msg',false,'Anda tidak dapat mengklaim laporan sendiri');
+  if(it.status==='selesai')return say('detail-msg',false,'Laporan ini sudah selesai');
+  const message=$('claim-message').value.trim(); if(message.length<10)return say('detail-msg',false,'Pesan klaim minimal 10 karakter');
+  db.claims.push({id:uid(),itemId:it.id,from:currentUser.name,fromId:currentUser.id,message,at:new Date().toISOString()}); saveDB(db);
+  say('detail-msg',true,'Klaim terkirim ke pelapor.'); $('claim-message').value=''; };
+
+$('resolve-btn').onclick=()=>{const db=loadDB(); const it=db.items.find(i=>i.id===current.id); if(!it)return;
+  if(!currentUser||it.owner!==currentUser.id)return say('detail-msg',false,'Hanya pembuat laporan yang dapat menandai selesai');
+  it.status='selesai'; saveDB(db); say('detail-msg',true,'Laporan ditandai selesai.'); openItem(it.id); loadItems(); };
+
+// seed contoh agar web tidak kosong saat pertama dibuka
+(function seed(){const db=loadDB(); if(db.items.length||db.users.length) return;
+  db.items=[
+    {id:uid()+3,type:'hilang',title:'Dompet kulit coklat',category:'Dompet & Kartu',location:'Perpustakaan lantai 2',date:new Date().toISOString().slice(0,10),description:'Berisi KTM dan kartu e-money. Ada inisial "AR" di bagian dalam.',owner:0,ownerName:'Contoh Mahasiswa',status:'terbuka'},
+    {id:uid()+2,type:'ditemukan',title:'Kunci motor Honda',category:'Kunci',location:'Parkiran gedung B',date:new Date().toISOString().slice(0,10),description:'Gantungan kunci warna biru.',owner:0,ownerName:'Contoh Mahasiswa',status:'terbuka'},
+    {id:uid()+1,type:'hilang',title:'Tumbler hitam',category:'Lainnya',location:'Kantin pusat',date:new Date().toISOString().slice(0,10),description:'Tumbler stainless hitam ukuran 500ml.',owner:0,ownerName:'Contoh Mahasiswa',status:'terbuka'}
+  ]; saveDB(db);
+})();
+
 show('home');loadItems();
 </script></body></html>
