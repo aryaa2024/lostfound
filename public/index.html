@@ -51,39 +51,40 @@ const $=id=>document.getElementById(id);let token=localStorage.getItem('token'),
 const views=['home','register','login','report','detail'];
 function show(v){views.forEach(x=>$('view-'+x).classList.toggle('hidden',x!==v));
   $('nav-login').classList.toggle('hidden',!!token);$('nav-register').classList.toggle('hidden',!!token);$('nav-logout').classList.toggle('hidden',!token)}
-/* --- kompatibilitas: pakai API server.js kalau ada, kalau tidak (mis. Cloudflare Pages) pakai localStorage --- */
+/* Fallback localStorage agar web tetap berfungsi saat di-host statis (Cloudflare Pages).
+   Jika server API (/api, server.js) tersedia, API server yang dipakai seperti semula. */
 const DBKEY='lfk_db_v1';
 function ldb(){try{return JSON.parse(localStorage.getItem(DBKEY))||{users:[],items:[],claims:[]}}catch(e){return {users:[],items:[],claims:[]}}}
 function sdb(db){localStorage.setItem(DBKEY,JSON.stringify(db))}
 function uid(){return Date.now()+Math.floor(Math.random()*1000)}
 async function hpw(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 function me(){try{return JSON.parse(localStorage.getItem('lfk_user')||'null')}catch(e){return null}}
-async function localApi(p,m='GET',b){
+async function localApi(p,method='GET',body){
   const db=ldb(), path=p.split('?')[0], qs=new URLSearchParams(p.includes('?')?p.split('?')[1]:'');
   const user=me();
-  if(p==='/register'&&m==='POST'){const{name,email,password}=b||{};if(!name||!email||!password)return{ok:false,data:{error:'Nama, email, dan kata sandi wajib diisi'}};
+  if(p==='/register'&&method==='POST'){const{name,email,password}=body||{};if(!name||!email||!password)return{ok:false,data:{error:'Nama, email, dan kata sandi wajib diisi'}};
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return{ok:false,data:{error:'Format email tidak valid'}};
     if(password.length<6)return{ok:false,data:{error:'Kata sandi minimal 6 karakter'}};
     if(db.users.some(u=>u.email===email.toLowerCase()))return{ok:false,data:{error:'Email sudah terdaftar'}};
-    db.users.push({id:uid(),name,email:email.toLowerCase(),pw:await hpw(password)});sdb(db);return{ok:true,data:{ok:true}}}
-  if(p==='/login'&&m==='POST'){const{email,password}=b||{};const u=db.users.find(x=>x.email===(email||'').toLowerCase()&&x.pw===await hpw(password||''));
+    const pw=await hpw(password); db.users.push({id:uid(),name,email:email.toLowerCase(),pw});sdb(db);return{ok:true,data:{ok:true}}}
+  if(p==='/login'&&method==='POST'){const{email,password}=body||{};const pw=await hpw(password||'');const u=db.users.find(x=>x.email===(email||'').toLowerCase()&&x.pw===pw);
     if(!u)return{ok:false,data:{error:'Email atau kata sandi salah'}};localStorage.setItem('lfk_user',JSON.stringify({id:u.id,name:u.name}));return{ok:true,data:{token:'local-'+uid(),name:u.name}}}
-  if(path==='/items'&&m==='GET'){const q=(qs.get('q')||'').toLowerCase(),type=qs.get('type')||'',category=qs.get('category')||'';
+  if(path==='/items'&&method==='GET'){const q=(qs.get('q')||'').toLowerCase(),type=qs.get('type')||'',category=qs.get('category')||'';
     return{ok:true,data:db.items.filter(i=>(!type||i.type===type)&&(!category||i.category===category)&&(!q||(i.title+' '+i.description+' '+i.location).toLowerCase().includes(q)))}}
-  if(path==='/items'&&m==='POST'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const t=b||{};
+  if(path==='/items'&&method==='POST'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const t=body||{};
     if(!['hilang','ditemukan'].includes(t.type))return{ok:false,data:{error:'Jenis laporan harus hilang atau ditemukan'}};
     if(!t.title||t.title.length>100)return{ok:false,data:{error:'Nama barang wajib diisi (maksimal 100 karakter)'}};
     if(!t.category||!t.location||!t.date)return{ok:false,data:{error:'Kategori, lokasi, dan tanggal wajib diisi'}};
     if(new Date(t.date)>new Date())return{ok:false,data:{error:'Tanggal tidak boleh di masa depan'}};
     const it={id:uid(),type:t.type,title:t.title,category:t.category,location:t.location,date:t.date,description:t.description||'',owner:user.id,ownerName:user.name,status:'terbuka'};
     db.items.unshift(it);sdb(db);return{ok:true,data:it}}
-  const mItem=p.match(/^\/items\/(\d+)$/); if(mItem&&m==='GET'){const it=db.items.find(i=>i.id==mItem[1]); if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}};
+  const mItem=p.match(/^\/items\/(\d+)$/); if(mItem&&method==='GET'){const it=db.items.find(i=>i.id==mItem[1]); if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}};
     const claims=user&&user.id===it.owner?db.claims.filter(c=>c.itemId==it.id):undefined; return{ok:true,data:{...it,claims}}}
-  const mClaim=p.match(/^\/items\/(\d+)\/claim$/); if(mClaim&&m==='POST'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const it=db.items.find(i=>i.id==mClaim[1]);
+  const mClaim=p.match(/^\/items\/(\d+)\/claim$/); if(mClaim&&method==='POST'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const it=db.items.find(i=>i.id==mClaim[1]);
     if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}}; if(it.owner===user.id)return{ok:false,data:{error:'Anda tidak dapat mengklaim laporan sendiri'}};
-    if(it.status==='selesai')return{ok:false,data:{error:'Laporan ini sudah selesai'}}; const msg=(b&&b.message)||''; if(msg.length<10)return{ok:false,data:{error:'Pesan klaim minimal 10 karakter'}};
+    if(it.status==='selesai')return{ok:false,data:{error:'Laporan ini sudah selesai'}}; const msg=(body&&body.message)||''; if(msg.length<10)return{ok:false,data:{error:'Pesan klaim minimal 10 karakter'}};
     db.claims.push({itemId:it.id,from:user.name,message:msg});sdb(db);return{ok:true,data:{ok:true}}}
-  const mRes=p.match(/^\/items\/(\d+)\/resolve$/); if(mRes&&m==='PATCH'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const it=db.items.find(i=>i.id==mRes[1]);
+  const mRes=p.match(/^\/items\/(\d+)\/resolve$/); if(mRes&&method==='PATCH'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const it=db.items.find(i=>i.id==mRes[1]);
     if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}}; if(it.owner!==user.id)return{ok:false,data:{error:'Hanya pembuat laporan yang dapat menandai selesai'}};
     it.status='selesai';sdb(db);return{ok:true,data:it}}
   return{ok:false,data:{error:'Tidak didukung'}}
@@ -91,7 +92,7 @@ async function localApi(p,m='GET',b){
 async function api(p,m='GET',b){
   try{const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},body:b?JSON.stringify(b):undefined});
     const ct=r.headers.get('content-type')||''; if(ct.includes('application/json')) return{ok:r.ok,data:await r.json()};
-  }catch(e){} // fallback ke localStorage bila API tidak tersedia (hosting statis)
+  }catch(e){}
   return localApi(p,m,b);
 }
 function say(id,res,okText){const e=$(id);e.className='msg '+(res.ok?'ok':'err');e.textContent=res.ok?okText:res.data.error}
