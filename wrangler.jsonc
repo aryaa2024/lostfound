@@ -1,4 +1,12 @@
 ﻿{
   "name": "lostfound-kampus",
-  "pages_build_output_dir": "./public"
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-18",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lostfound-db",
+      "database_id": "fc2bf108-2a75-47ca-8c53-bfd067ae5134"
+    }
+  ]
 }

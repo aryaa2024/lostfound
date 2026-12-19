@@ -2,3 +2,5 @@
 data.json
 .env
 .DS_Store
+.wrangler/
+.dev.vars
