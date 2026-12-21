@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+  <name>TC02 Register email duplikat</name>
+  <tag></tag>
+  <comment>Registrasi dengan email yang sudah ada</comment>
+  <testCaseGuid>TC02_Register_Duplicate-guid</testCaseGuid>
+  <variable><name>BASE_URL</name><defaultValue>'http://localhost:3000'</defaultValue></variable>
+  <description>Langkah: Buka form daftar | Isi email sama | Klik Daftar | Expected: Error "Email sudah terdaftar" (409)</description>
+</TestCaseEntity>

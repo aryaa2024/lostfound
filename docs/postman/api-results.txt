@@ -1,0 +1,8 @@
+﻿REG:201
+{"ok":true}
+---
+LOGIN:401
+{"error":"Email atau kata sandi salah"}
+---
+HEALTH:200
+{"status":"ok"}

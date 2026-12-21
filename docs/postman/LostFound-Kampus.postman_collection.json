@@ -1,0 +1,41 @@
+﻿{
+  "info": {
+    "name": "Lost & Found Kampus - Uji Awal API",
+    "_postman_id": "lfk-collection-001",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection uji awal API Lost & Found Kampus (register, login salah, health)."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "POST Register (201)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Uji\",\n  \"email\": \"uji@mail.com\",\n  \"password\": \"123456\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/register", "host": ["{{baseUrl}}"], "path": ["api","register"] },
+        "description": "Registrasi user uji. Ekspektasi: 201 {\"ok\":true} (atau 409 jika sudah terdaftar)."
+      }
+    },
+    {
+      "name": "POST Login - sandi salah (401)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"uji@mail.com\",\n  \"password\": \"salah\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/login", "host": ["{{baseUrl}}"], "path": ["api","login"] },
+        "description": "Login dengan sandi salah. Ekspektasi: 401 {\"error\":\"Email atau kata sandi salah\"}."
+      }
+    },
+    {
+      "name": "GET Health (200)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api","health"] },
+        "description": "Cek kesehatan API. Ekspektasi: 200 {\"status\":\"ok\"}."
+      }
+    }
+  ]
+}

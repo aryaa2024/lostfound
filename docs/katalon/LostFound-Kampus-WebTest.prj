@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Project>
+  <name>LostFound-Kampus-WebTest</name>
+  <tag></tag>
+  <UUID>lfk-webtest-001</UUID>
+  <type>WEB</type>
+  <description>Pengujian web Lost & Found Kampus (localhost:3000)</description>
+</Project>

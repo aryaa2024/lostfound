@@ -1,0 +1,37 @@
+{
+  "config": {
+    "users": 10,
+    "ramp_up_s": 10,
+    "loops": 10,
+    "duration_s": 10.05
+  },
+  "summary": {
+    "POST /api/login": {
+      "samples": 100,
+      "avg": 3.78,
+      "min": 2,
+      "max": 25,
+      "p90": 4,
+      "error_pct": 0.0,
+      "throughput_rps": 9.95
+    },
+    "GET /api/items": {
+      "samples": 100,
+      "avg": 3.39,
+      "min": 2,
+      "max": 19,
+      "p90": 5,
+      "error_pct": 0.0,
+      "throughput_rps": 9.95
+    },
+    "TOTAL": {
+      "samples": 200,
+      "avg": 3.58,
+      "min": 2,
+      "max": 25,
+      "p90": 5,
+      "error_pct": 0.0,
+      "throughput_rps": 19.89
+    }
+  }
+}

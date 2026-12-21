@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+  <defaultProfile>true</defaultProfile>
+  <name>default</name>
+  <tag></tag>
+  <GlobalVariableEntity>
+    <name>BASE_URL</name>
+    <initValue>'http://localhost:3000'</initValue>
+  </GlobalVariableEntity>
+</GlobalVariableEntities>

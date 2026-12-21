@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+  <name>TC07 Klaim barang (user lain)</name>
+  <tag></tag>
+  <comment>User B mengklaim laporan user A</comment>
+  <testCaseGuid>TC07_Claim_Item-guid</testCaseGuid>
+  <variable><name>BASE_URL</name><defaultValue>'http://localhost:3000'</defaultValue></variable>
+  <description>Langkah: Login user B | Buka detail item user A | Isi claim-message (>=10 char) | Klik claim-submit | Expected: Klaim terkirim (201)</description>
+</TestCaseEntity>

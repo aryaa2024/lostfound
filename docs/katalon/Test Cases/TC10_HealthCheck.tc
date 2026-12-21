@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+  <name>TC10 Health check API</name>
+  <tag></tag>
+  <comment>Cek endpoint health</comment>
+  <testCaseGuid>TC10_HealthCheck-guid</testCaseGuid>
+  <variable><name>BASE_URL</name><defaultValue>'http://localhost:3000'</defaultValue></variable>
+  <description>Langkah: Kirim GET /api/health | Expected: 200 {"status":"ok"}</description>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+  <name>TC09 Klaim laporan sendiri ditolak</name>
+  <tag></tag>
+  <comment>Validasi tidak boleh klaim sendiri</comment>
+  <testCaseGuid>TC09_Claim_Own_Rejected-guid</testCaseGuid>
+  <variable><name>BASE_URL</name><defaultValue>'http://localhost:3000'</defaultValue></variable>
+  <description>Langkah: Login pemilik | Buka detail laporan sendiri | Coba klaim | Expected: Ditolak 403 "Anda tidak dapat mengklaim laporan sendiri"</description>
+</TestCaseEntity>
