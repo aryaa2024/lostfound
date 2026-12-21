@@ -1,5 +1,22 @@
 ﻿<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lost & Found Kampus</title>
+<meta name="description" content="Platform kampus untuk melaporkan barang hilang dan temuan, mencari laporan, serta mengirim klaim. Project by Kelompok 8.">
+<meta name="theme-color" content="#7B1E2B">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lostfound-kampus.pages.dev/">
+<meta property="og:title" content="Lost & Found Kampus — Project by Kelompok 8">
+<meta property="og:description" content="Temukan kembali yang hilang, bantu yang menemukan. Lapor, cari, dan klaim barang kampus dalam satu web.">
+<meta property="og:image" content="https://lostfound-kampus.pages.dev/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lost & Found Kampus — Project by Kelompok 8">
+<meta name="twitter:description" content="Temukan kembali yang hilang, bantu yang menemukan.">
+<meta name="twitter:image" content="https://lostfound-kampus.pages.dev/assets/og-image.png">
 <style>
 :root{--maroon:#7B1E2B;--maroon-dark:#4E101A;--maroon-mid:#9C2838;--maroon-soft:#F8EDEF;--gold:#F3C77B;--gold-dark:#B9832B;--ink:#2B1D20;--muted:#786165;--bg:#FCF8F8;--line:#EBDADD;--found:#1E7F5C;--shadow:0 14px 36px rgba(123,30,43,.13);--radius:18px}
 *{box-sizing:border-box}
@@ -38,6 +55,10 @@ main{max-width:1080px;margin:0 auto;padding:34px 20px 48px}
 .stat b{font-size:18px;color:#fff}
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
 .panel h2{margin-top:0;color:var(--maroon);font-size:24px}
+.auth-head{text-align:center;margin:-4px 0 20px}
+.auth-logo{height:66px;width:auto;background:#fff;padding:8px 14px;border-radius:15px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(123,30,43,.1)}
+.auth-head .brand-tag{margin-top:9px}
+.auth-head h2{margin:12px 0 0}
 label{display:block;margin-top:14px;font-weight:600;color:var(--ink)}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font:inherit;margin-top:6px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(123,30,43,.1);outline:none}
 .msg{margin-top:14px;font-weight:600}.err{color:#B3261E}.ok{color:var(--found)}
@@ -86,11 +107,11 @@ footer b{color:var(--maroon)}
 <select id="filter-category"><option value="">Semua kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select>
 <button id="search-btn">Cari</button></div><div id="items-list"></div></section>
 
-<section id="view-register" class="panel hidden"><h2>Buat akun</h2>
+<section id="view-register" class="panel hidden"><div class="auth-head"><img class="auth-logo" src="assets/logo-bakrie.webp" alt="Logo Universitas Bakrie"><span class="brand-tag">Project by Kelompok 8</span><h2>Buat akun</h2></div>
 <label>Nama<input id="reg-name"></label><label>Email<input id="reg-email"></label>
 <label>Kata sandi<input id="reg-password" type="password"></label><br><button id="reg-submit">Daftar</button><div id="reg-msg" class="msg"></div></section>
 
-<section id="view-login" class="panel hidden"><h2>Masuk</h2>
+<section id="view-login" class="panel hidden"><div class="auth-head"><img class="auth-logo" src="assets/logo-bakrie.webp" alt="Logo Universitas Bakrie"><span class="brand-tag">Project by Kelompok 8</span><h2>Masuk</h2></div>
 <label>Email<input id="login-email"></label><label>Kata sandi<input id="login-password" type="password"></label>
 <br><button id="login-submit">Masuk</button><div id="login-msg" class="msg"></div></section>
 

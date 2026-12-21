@@ -1,0 +1,13 @@
+{
+  "name": "Lost & Found Kampus",
+  "short_name": "LostFound",
+  "description": "Platform kampus untuk melaporkan barang hilang dan temuan, mencari laporan, serta mengirim klaim.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FCF8F8",
+  "theme_color": "#7B1E2B",
+  "icons": [
+    { "src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/favicon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
