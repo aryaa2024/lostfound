@@ -1,47 +1,79 @@
 ﻿<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lost & Found Kampus</title>
 <style>
-:root{--maroon:#7B1E2B;--maroon-dark:#5A1420;--maroon-soft:#F7EDEF;--accent:#E8A33D;--ink:#2B1D20;--muted:#7A6266;--bg:#FBF7F7;--line:#EAD9DD;--found:#1E7F5C;--shadow:0 10px 30px rgba(123,30,43,.12);--radius:16px}
+:root{--maroon:#7B1E2B;--maroon-dark:#4E101A;--maroon-mid:#9C2838;--maroon-soft:#F8EDEF;--gold:#F3C77B;--gold-dark:#B9832B;--ink:#2B1D20;--muted:#786165;--bg:#FCF8F8;--line:#EBDADD;--found:#1E7F5C;--shadow:0 14px 36px rgba(123,30,43,.13);--radius:18px}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 "Segoe UI",Trebuchet MS,Verdana,sans-serif;background:linear-gradient(180deg,#FDF9F9 0,var(--bg) 320px);color:var(--ink)}
-header{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,var(--maroon-dark),var(--maroon));color:#fff;padding:14px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 20px rgba(90,20,32,.25)}
-header h1{font-size:22px;letter-spacing:.3px;margin:0;margin-right:auto;display:flex;align-items:center;gap:10px}
-header h1:before{content:"◆";color:var(--accent);font-size:18px}
-header h1 span{background:rgba(255,255,255,.15);color:#fff;padding:2px 10px;border-radius:20px;font-size:18px}
+body{margin:0;font:16px/1.6 "Segoe UI",Trebuchet MS,Verdana,sans-serif;color:var(--ink);background:radial-gradient(1000px 480px at 10% -10%,#F6E4E7 0,transparent 60%),radial-gradient(800px 420px at 100% 0,#FBF0E3 0,transparent 55%),linear-gradient(180deg,#FDFAFA,var(--bg))}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,var(--maroon-dark),var(--maroon) 60%,var(--maroon-mid));color:#fff;padding:12px 26px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(78,16,26,.3)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand img{height:46px;width:auto;max-width:130px;object-fit:contain;background:#fff;padding:5px 9px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.brand-copy h1{font-size:21px;line-height:1.1;letter-spacing:.3px;margin:0;color:#fff}
+.brand-copy h1 span{color:var(--gold)}
+.brand-tag{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--maroon-dark);background:linear-gradient(120deg,var(--gold),#FBE3B4);padding:3px 9px;border-radius:20px}
 nav{display:flex;gap:8px;flex-wrap:wrap}
-button,.btn{font:inherit;border:0;background:linear-gradient(120deg,var(--maroon),#9C2838);color:#fff;padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;box-shadow:0 4px 12px rgba(123,30,43,.2);transition:transform .15s,box-shadow .15s,background .15s}
-button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(123,30,43,.28)}
-nav button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
-nav button:hover{background:rgba(255,255,255,.12);box-shadow:none}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-main{max-width:980px;margin:0 auto;padding:32px 20px 60px}
-.hero{background:linear-gradient(135deg,var(--maroon) 0,var(--maroon-dark) 100%);color:#fff;border-radius:var(--radius);padding:28px 30px;margin-bottom:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero:after{content:"◆";position:absolute;right:24px;top:-36px;font-size:190px;color:rgba(255,255,255,.05);transform:rotate(15deg)}
-.hero h2{margin:0 0 6px;font-size:28px;line-height:1.25}.hero p{margin:0;color:rgba(255,255,255,.85);max-width:620px}
-.hero .chip{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,.15);font-size:13px;font-weight:600}
+button,.btn{font:inherit;border:0;background:linear-gradient(120deg,var(--maroon),var(--maroon-mid));color:#fff;padding:9px 16px;border-radius:11px;cursor:pointer;font-weight:600;box-shadow:0 5px 14px rgba(123,30,43,.22);transition:transform .15s,box-shadow .15s,background .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(123,30,43,.3)}
+nav button{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
+nav button:before{font-size:14px;opacity:.85;margin-right:6px}
+#nav-home:before{content:"⌂"}#nav-report:before{content:"+"}#nav-login:before{content:"→"}#nav-register:before{content:"✎"}#nav-logout:before{content:"×"}
+nav button:hover,nav button.active{background:rgba(255,255,255,.18);border-color:rgba(243,199,123,.7)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:34px 20px 48px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,var(--maroon-dark) 0,var(--maroon) 55%,var(--maroon-mid) 100%);color:#fff;border-radius:26px;padding:36px 38px;margin-bottom:22px;box-shadow:0 18px 44px rgba(78,16,26,.28)}
+.hero:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-70px;top:-150px;background:rgba(243,199,123,.14)}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;right:110px;bottom:-140px;border:26px solid rgba(255,255,255,.05)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.35fr .75fr;gap:28px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--maroon-dark);background:linear-gradient(120deg,var(--gold),#FBE3B4);padding:6px 14px;border-radius:30px}
+.hero h2{margin:16px 0 10px;font-size:32px;line-height:1.22;letter-spacing:-.3px}
+.hero h2 em{font-style:normal;color:var(--gold)}
+.hero p{margin:0;color:rgba(255,255,255,.86);max-width:620px;font-size:16px}
+.hero .chip-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:30px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:600}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.hero-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);border-radius:20px;padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.hero-card h3{margin:0 0 14px;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}
+.stat{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.18)}
+.stat:last-child{border-bottom:0}
+.stat span{color:rgba(255,255,255,.8);font-size:13px}
+.stat b{font-size:18px;color:#fff}
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
 .panel h2{margin-top:0;color:var(--maroon);font-size:24px}
-label{display:block;margin-top:14px;font-weight:600;color:var(--ink)}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-top:6px;background:#fff;color:var(--ink)}
+label{display:block;margin-top:14px;font-weight:600;color:var(--ink)}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font:inherit;margin-top:6px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(123,30,43,.1);outline:none}
 .msg{margin-top:14px;font-weight:600}.err{color:#B3261E}.ok{color:var(--found)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
 .bar input{flex:2 1 240px}.bar select{flex:1 1 150px}.bar button{align-self:end}
-.item-card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--maroon);border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 14px rgba(123,30,43,.06);transition:transform .15s,box-shadow .15s}
-.item-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(123,30,43,.12)}
-.item-card.ditemukan{border-left-color:var(--found)}.item-card div{flex:1}.item-card strong{font-size:17px;color:var(--maroon-dark)}
+.item-card{position:relative;background:#fff;border:1px solid var(--line);border-left:6px solid var(--maroon);border-radius:15px;padding:16px 18px 16px 54px;margin-bottom:12px;display:flex;gap:14px;align-items:center;box-shadow:0 5px 16px rgba(123,30,43,.06);transition:transform .15s,box-shadow .15s}
+.item-card:before{content:"⌕";position:absolute;left:16px;top:18px;width:28px;height:28px;border-radius:9px;background:var(--maroon-soft);color:var(--maroon);display:grid;place-items:center;font-weight:800}
+.item-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(123,30,43,.13)}
+.item-card.ditemukan{border-left-color:var(--found)}
+.item-card.ditemukan:before{content:"✓";background:#E6F4EE;color:var(--found)}
+.item-card div{flex:1}.item-card strong{font-size:17px;color:var(--maroon-dark)}
 .item-card small{color:var(--muted)}.item-card .btn-detail{white-space:nowrap}
-.badge{font-size:13px;font-weight:700;color:#fff;background:var(--maroon);padding:4px 10px;border-radius:20px;white-space:nowrap}.badge.ditemukan{background:var(--found)}
+.badge{font-size:13px;font-weight:700;color:#fff;background:var(--maroon);padding:4px 10px;border-radius:30px;white-space:nowrap}.badge.ditemukan{background:var(--found)}
 .badge.selesai{background:var(--muted)}.hidden{display:none}
-.claim-row{background:var(--maroon-soft);border-left:3px solid var(--maroon);padding:10px 12px;border-radius:8px}
-@media(max-width:600px){header h1{font-size:19px}.hero h2{font-size:23px}.item-card{align-items:flex-start;flex-wrap:wrap}.item-card div{flex-basis:100%}}
+.claim-row{background:var(--maroon-soft);border-left:3px solid var(--maroon);padding:10px 12px;border-radius:9px}
+footer{margin-top:34px;padding:22px 20px 36px;text-align:center;color:var(--muted);font-size:13px}
+footer img{height:34px;vertical-align:middle;margin-right:10px;background:#fff;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+footer b{color:var(--maroon)}
+@media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero{padding:28px 22px}.hero h2{font-size:26px}.brand img{height:38px}.brand-copy h1{font-size:18px}}
+@media(max-width:600px){.item-card{align-items:flex-start;flex-wrap:wrap}.item-card div{flex-basis:100%}nav button{font-size:13px;padding:8px 11px}}
 </style></head><body>
-<header><h1>Lost <span>&</span> Found Kampus</h1>
+<header>
+<div class="brand"><img src="assets/logo-bakrie.webp" alt="Logo Universitas Bakrie"><div class="brand-copy"><h1>Lost <span>&</span> Found Kampus</h1><span class="brand-tag">Project by Kelompok 8</span></div></div>
 <nav><button id="nav-home">Beranda</button><button id="nav-report">Lapor barang</button>
 <button id="nav-login">Masuk</button><button id="nav-register">Daftar</button><button id="nav-logout" class="hidden">Keluar</button></nav></header>
 <main>
-<div class="hero"><h2>Temukan kembali yang hilang, bantu yang menemukan.</h2>
+<div class="hero"><div class="hero-grid"><div>
+<span class="eyebrow">Project by Kelompok 8</span>
+<h2>Temukan kembali <em>yang hilang</em>, bantu yang menemukan.</h2>
 <p>Platform kampus untuk melaporkan barang hilang dan temuan, mencari laporan, serta menghubungi pemiliknya dengan aman dan mudah.</p>
-<span class="chip">● Data tersinkron antar perangkat</span></div>
+<div class="chip-row"><span class="chip"><i></i>Data tersinkron antar perangkat</span><span class="chip"><i></i>5 kategori laporan</span></div>
+</div><div class="hero-card"><h3>Ringkasan</h3>
+<div class="stat"><span>Laporan aktif</span><b id="stat-items">-</b></div>
+<div class="stat"><span>Kategori</span><b>5</b></div>
+<div class="stat"><span>Tim pengembang</span><b>8</b></div>
+</div></div></div>
 <section id="view-home"><div class="bar"><input id="search-q" placeholder="Cari barang, lokasi, atau deskripsi">
 <select id="filter-type"><option value="">Semua jenis</option><option value="hilang">Hilang</option><option value="ditemukan">Ditemukan</option></select>
 <select id="filter-category"><option value="">Semua kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select>
@@ -67,10 +99,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--maroon);box-shadow:0 
 <br><button id="claim-submit">Kirim klaim</button></div><button id="resolve-btn" class="hidden">Tandai selesai</button>
 <div id="detail-msg" class="msg"></div></section>
 </main>
+<footer><img src="assets/logo-bakrie.webp" alt="Logo Universitas Bakrie"><br>Lost &amp; Found Kampus — <b>Project by Kelompok 8</b><br>Testing &amp; Implementasi Sistem Informasi · Universitas Bakrie</footer>
 <script>
 const $=id=>document.getElementById(id);let token=localStorage.getItem('token'),current=null;
 const views=['home','register','login','report','detail'];
 function show(v){views.forEach(x=>$('view-'+x).classList.toggle('hidden',x!==v));
+  ['home','report','login','register'].forEach(x=>$('nav-'+x).classList.toggle('active',x===v));
   $('nav-login').classList.toggle('hidden',!!token);$('nav-register').classList.toggle('hidden',!!token);$('nav-logout').classList.toggle('hidden',!token)}
 /* Fallback localStorage agar web tetap berfungsi saat di-host statis (Cloudflare Pages).
    Jika server API (/api, server.js) tersedia, API server yang dipakai seperti semula. */
@@ -120,6 +154,7 @@ function say(id,res,okText){const e=$(id);e.className='msg '+(res.ok?'ok':'err')
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadItems(){const qs=new URLSearchParams({q:$('search-q').value,type:$('filter-type').value,category:$('filter-category').value});
   const {data}=await api('/items?'+qs);
+  if(!qs.get('q')&&!qs.get('type')&&!qs.get('category'))$('stat-items').textContent=data.length;
   $('items-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}" id="item-${i.id}"><div><strong>${esc(i.title)}</strong><br>
   <small>${esc(i.category)} di ${esc(i.location)}, ${esc(i.date)}</small></div><span class="badge ${i.status==='selesai'?'selesai':i.type}">${i.status==='selesai'?'Selesai':i.type==='hilang'?'Hilang':'Ditemukan'}</span>
   <button class="btn-detail" onclick="openItem(${i.id})">Lihat detail</button></div>`).join(''):'<p id="empty-msg">Belum ada laporan yang cocok. Coba kata kunci lain atau buat laporan baru.</p>'}
