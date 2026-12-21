@@ -6,7 +6,7 @@ Aplikasi web pelaporan barang hilang & ditemukan di kampus.
 Buka: https://lostfound-kampus.pages.dev
 
 1. **Daftar** akun (Nama, Email, Kata sandi min. 6 karakter) lalu **Masuk**.
-2. **Lapor barang**: pilih jenis (hilang/ditemukan), isi nama barang, kategori, lokasi, tanggal, deskripsi, lalu kirim.
+2. **Lapor barang**: pilih jenis (hilang/ditemukan), isi nama barang, kategori, lokasi, tanggal, deskripsi, optionally lampirkan **Foto barang**, lalu kirim.
 3. **Beranda**: cari/filter laporan (kata kunci, jenis, kategori) dan klik **Lihat detail**.
 4. **Klaim** (di halaman detail, sebagai pengguna lain): tulis pesan/ciri barang (min. 10 karakter) lalu kirim klaim.
 5. **Tandai selesai** (pemilik laporan): lihat klaim masuk lalu tandai laporan selesai.
@@ -14,9 +14,9 @@ Buka: https://lostfound-kampus.pages.dev
 
 ## Fitur
 - Registrasi & login.
-- Lapor barang hilang / ditemukan (kategori, lokasi, tanggal, deskripsi).
+- Lapor barang hilang / ditemukan (kategori, lokasi, tanggal, deskripsi) + **upload foto barang** (foto otomatis dikompres di browser).
 - Cari & filter laporan.
-- Detail laporan + klaim barang.
+- Detail laporan + klaim barang, dengan **upload foto bukti/contoh barang** saat klaim.
 - Pemilik melihat klaim masuk & menandai selesai.
 - Data tersinkron antar perangkat (Cloudflare Pages Functions + D1).
 

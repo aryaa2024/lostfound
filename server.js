@@ -1,6 +1,6 @@
 const express=require('express'),fs=require('fs'),crypto=require('crypto');
 const app=express(),DB='data.json',PORT=process.env.PORT||3000;
-app.use(express.json());app.use(express.static('public'));
+app.use(express.json({limit:'2mb'}));app.use(express.static('public'));
 let db=fs.existsSync(DB)?JSON.parse(fs.readFileSync(DB)):{users:[],items:[],claims:[]};
 const save=()=>fs.writeFileSync(DB,JSON.stringify(db));
 const sessions={},hash=p=>crypto.createHash('sha256').update(p).digest('hex');
@@ -27,8 +27,9 @@ app.post('/api/items',auth,(req,res)=>{const b=req.body||{};
   if(!b.title||b.title.length>100)return err(res,400,'Nama barang wajib diisi (maksimal 100 karakter)');
   if(!b.category||!b.location||!b.date)return err(res,400,'Kategori, lokasi, dan tanggal wajib diisi');
   if(new Date(b.date)>new Date())return err(res,400,'Tanggal tidak boleh di masa depan');
+  const photo=typeof b.photo==='string'&&/^data:image\//.test(b.photo)&&b.photo.length<=900000?b.photo:'';
   const it={id:Date.now(),type:b.type,title:b.title,category:b.category,location:b.location,date:b.date,
-    description:b.description||'',owner:req.user.id,ownerName:req.user.name,status:'terbuka'};
+    description:b.description||'',photo,owner:req.user.id,ownerName:req.user.name,status:'terbuka'};
   db.items.unshift(it);save();res.status(201).json(it)});
 // Fitur 4: Cari & filter
 app.get('/api/items',(req,res)=>{const{q='',type='',category=''}=req.query,s=q.toLowerCase();
@@ -46,7 +47,8 @@ app.post('/api/items/:id/claim',auth,(req,res)=>{const it=db.items.find(i=>i.id=
   if(it.status==='selesai')return err(res,400,'Laporan ini sudah selesai');
   const m=(req.body&&req.body.message)||'';
   if(m.length<10)return err(res,400,'Pesan klaim minimal 10 karakter');
-  db.claims.push({itemId:it.id,from:req.user.name,message:m});save();res.status(201).json({ok:true})});
+  const photo=typeof req.body.photo==='string'&&/^data:image\//.test(req.body.photo)&&req.body.photo.length<=900000?req.body.photo:'';
+  db.claims.push({itemId:it.id,from:req.user.name,message:m,photo});save();res.status(201).json({ok:true})});
 // Fitur 6: Tandai selesai
 app.patch('/api/items/:id/resolve',auth,(req,res)=>{const it=db.items.find(i=>i.id==req.params.id);
   if(!it)return err(res,404,'Laporan tidak ditemukan');

@@ -12,10 +12,12 @@ export async function onRequest(context) {
   try {
     await env.DB.batch([
       env.DB.prepare(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,pw TEXT NOT NULL,session_token TEXT,created_at TEXT NOT NULL DEFAULT (datetime('now')))`),
-      env.DB.prepare(`CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT,type TEXT NOT NULL,title TEXT NOT NULL,category TEXT NOT NULL,location TEXT NOT NULL,date TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',owner INTEGER NOT NULL,ownerName TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'terbuka',created_at TEXT NOT NULL DEFAULT (datetime('now')))`),
-      env.DB.prepare(`CREATE TABLE IF NOT EXISTS claims (id INTEGER PRIMARY KEY AUTOINCREMENT,itemId INTEGER NOT NULL,"from" TEXT NOT NULL,message TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (datetime('now')))`),
+      env.DB.prepare(`CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT,type TEXT NOT NULL,title TEXT NOT NULL,category TEXT NOT NULL,location TEXT NOT NULL,date TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',photo TEXT,owner INTEGER NOT NULL,ownerName TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'terbuka',created_at TEXT NOT NULL DEFAULT (datetime('now')))`),
+      env.DB.prepare(`CREATE TABLE IF NOT EXISTS claims (id INTEGER PRIMARY KEY AUTOINCREMENT,itemId INTEGER NOT NULL,"from" TEXT NOT NULL,message TEXT NOT NULL,photo TEXT,created_at TEXT NOT NULL DEFAULT (datetime('now')))`),
     ]);
     try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN session_token TEXT`).run(); } catch (e) { /* sudah ada */ }
+    try { await env.DB.prepare(`ALTER TABLE items ADD COLUMN photo TEXT`).run(); } catch (e) { /* sudah ada */ }
+    try { await env.DB.prepare(`ALTER TABLE claims ADD COLUMN photo TEXT`).run(); } catch (e) { /* sudah ada */ }
 
     // Seed contoh kehilangan tiap kategori (hanya jika DB masih kosong)
     const seedCount = await env.DB.prepare('SELECT COUNT(*) as c FROM items').first();
@@ -61,7 +63,7 @@ export async function onRequest(context) {
       const q = (url.searchParams.get('q') || '').toLowerCase();
       const type = url.searchParams.get('type') || '';
       const category = url.searchParams.get('category') || '';
-      let sql = 'SELECT id,type,title,category,location,date,description,owner,ownerName,status FROM items WHERE 1=1';
+      let sql = 'SELECT id,type,title,category,location,date,description,photo,owner,ownerName,status FROM items WHERE 1=1';
       const args = [];
       if (type) { sql += ' AND type=?'; args.push(type); }
       if (category) { sql += ' AND category=?'; args.push(category); }
@@ -78,21 +80,22 @@ export async function onRequest(context) {
       if (!b.title || b.title.length > 100) return err(400, 'Nama barang wajib diisi (maksimal 100 karakter)');
       if (!b.category || !b.location || !b.date) return err(400, 'Kategori, lokasi, dan tanggal wajib diisi');
       if (new Date(b.date) > new Date()) return err(400, 'Tanggal tidak boleh di masa depan');
-      const r = await env.DB.prepare('INSERT INTO items(type,title,category,location,date,description,owner,ownerName,status) VALUES(?,?,?,?,?,?,?,?,?)')
-        .bind(b.type, b.title, b.category, b.location, b.date, b.description || '', u.id, u.name, 'terbuka').run();
+      const photo = typeof b.photo === 'string' && /^data:image\//.test(b.photo) && b.photo.length <= 900000 ? b.photo : null;
+      const r = await env.DB.prepare('INSERT INTO items(type,title,category,location,date,description,photo,owner,ownerName,status) VALUES(?,?,?,?,?,?,?,?,?,?)')
+        .bind(b.type, b.title, b.category, b.location, b.date, b.description || '', photo, u.id, u.name, 'terbuka').run();
       const id = r.meta && r.meta.last_row_id;
-      const it = await env.DB.prepare('SELECT id,type,title,category,location,date,description,owner,ownerName,status FROM items WHERE id=?').bind(id).first();
+      const it = await env.DB.prepare('SELECT id,type,title,category,location,date,description,photo,owner,ownerName,status FROM items WHERE id=?').bind(id).first();
       return json(it, 201);
     }
 
     const mItem = p.match(/^\/items\/(\d+)$/);
     if (mItem && method === 'GET') {
-      const it = await env.DB.prepare('SELECT id,type,title,category,location,date,description,owner,ownerName,status FROM items WHERE id=?').bind(mItem[1]).first();
+      const it = await env.DB.prepare('SELECT id,type,title,category,location,date,description,photo,owner,ownerName,status FROM items WHERE id=?').bind(mItem[1]).first();
       if (!it) return err(404, 'Laporan tidak ditemukan');
       const u = await auth();
       let claims = undefined;
       if (u && u.id === it.owner) {
-        const { results } = await env.DB.prepare('SELECT "from", message FROM claims WHERE itemId=? ORDER BY id DESC').bind(it.id).all();
+        const { results } = await env.DB.prepare('SELECT "from", message, photo FROM claims WHERE itemId=? ORDER BY id DESC').bind(it.id).all();
         claims = results || [];
       }
       return json({ ...it, claims });
@@ -107,7 +110,8 @@ export async function onRequest(context) {
       if (it.status === 'selesai') return err(400, 'Laporan ini sudah selesai');
       const b = await readBody(); const message = (b.message || '').trim();
       if (message.length < 10) return err(400, 'Pesan klaim minimal 10 karakter');
-      await env.DB.prepare('INSERT INTO claims(itemId,"from",message) VALUES(?,?,?)').bind(it.id, u.name, message).run();
+      const photo = typeof b.photo === 'string' && /^data:image\//.test(b.photo) && b.photo.length <= 900000 ? b.photo : null;
+      await env.DB.prepare('INSERT INTO claims(itemId,"from",message,photo) VALUES(?,?,?,?)').bind(it.id, u.name, message, photo).run();
       return json({ ok: true }, 201);
     }
 
@@ -118,7 +122,7 @@ export async function onRequest(context) {
       if (!it) return err(404, 'Laporan tidak ditemukan');
       if (it.owner !== u.id) return err(403, 'Hanya pembuat laporan yang dapat menandai selesai');
       await env.DB.prepare("UPDATE items SET status='selesai' WHERE id=?").bind(it.id).run();
-      const updated = await env.DB.prepare('SELECT id,type,title,category,location,date,description,owner,ownerName,status FROM items WHERE id=?').bind(it.id).first();
+      const updated = await env.DB.prepare('SELECT id,type,title,category,location,date,description,photo,owner,ownerName,status FROM items WHERE id=?').bind(it.id).first();
       return json(updated);
     }
 

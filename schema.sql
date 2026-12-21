@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS items (
   location TEXT NOT NULL,
   date TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
+  photo TEXT,
   owner INTEGER NOT NULL,
   ownerName TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'terbuka' CHECK(status IN ('terbuka','selesai')),
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS claims (
   itemId INTEGER NOT NULL,
   "from" TEXT NOT NULL,
   message TEXT NOT NULL,
+  photo TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_items_created ON items(created_at DESC);

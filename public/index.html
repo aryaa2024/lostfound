@@ -53,6 +53,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--maroon);box-shadow:0 
 .badge{font-size:13px;font-weight:700;color:#fff;background:var(--maroon);padding:4px 10px;border-radius:30px;white-space:nowrap}.badge.ditemukan{background:var(--found)}
 .badge.selesai{background:var(--muted)}.hidden{display:none}
 .claim-row{background:var(--maroon-soft);border-left:3px solid var(--maroon);padding:10px 12px;border-radius:9px}
+.photo-field input[type=file]{padding:10px;border-style:dashed;background:#fff;cursor:pointer}
+.photo-hint{font-size:12px;color:var(--muted);margin-top:5px}
+.photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.photo-preview img{width:96px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumb{width:64px;height:64px;flex:none;object-fit:cover;border-radius:11px;border:1px solid var(--line)}
+.detail-photo{display:block;max-width:340px;width:100%;height:auto;margin:12px 0;border-radius:12px;border:1px solid var(--line)}
+.claim-photo{display:block;width:130px;height:96px;object-fit:cover;margin-top:9px;border-radius:10px;border:1px solid var(--line)}
 footer{margin-top:34px;padding:22px 20px 36px;text-align:center;color:var(--muted);font-size:13px}
 footer img{height:34px;vertical-align:middle;margin-right:10px;background:#fff;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
 footer b{color:var(--maroon)}
@@ -92,10 +99,13 @@ footer b{color:var(--maroon)}
 <label>Nama barang<input id="rep-title"></label>
 <label>Kategori<select id="rep-category"><option value="">Pilih kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select></label>
 <label>Lokasi<input id="rep-location"></label><label>Tanggal<input id="rep-date" type="date"></label>
-<label>Deskripsi<textarea id="rep-desc" rows="3"></textarea></label><br><button id="rep-submit">Kirim laporan</button><div id="rep-msg" class="msg"></div></section>
+<label>Deskripsi<textarea id="rep-desc" rows="3"></textarea></label>
+<label class="photo-field">Foto barang (opsional)<input id="rep-photo" type="file" accept="image/*"><span class="photo-hint">Bisa foto barang yang hilang atau barang yang ditemukan. Maksimal 8 MB, akan dikompres otomatis.</span><span id="rep-photo-preview" class="photo-preview"></span></label>
+<br><button id="rep-submit">Kirim laporan</button><div id="rep-msg" class="msg"></div></section>
 
 <section id="view-detail" class="panel hidden"><div id="detail-body"></div>
 <div id="claim-box"><label>Pesan untuk pelapor<textarea id="claim-message" rows="3" placeholder="Jelaskan ciri barang untuk membuktikan kepemilikan"></textarea></label>
+<label class="photo-field">Foto bukti / contoh barang (opsional)<input id="claim-photo" type="file" accept="image/*"><span class="photo-hint">Misalnya foto barang yang kamu hilangkan agar pelapor lebih yakin.</span><span id="claim-photo-preview" class="photo-preview"></span></label>
 <br><button id="claim-submit">Kirim klaim</button></div><button id="resolve-btn" class="hidden">Tandai selesai</button>
 <div id="detail-msg" class="msg"></div></section>
 </main>
@@ -131,14 +141,14 @@ async function localApi(p,method='GET',body){
     if(!t.title||t.title.length>100)return{ok:false,data:{error:'Nama barang wajib diisi (maksimal 100 karakter)'}};
     if(!t.category||!t.location||!t.date)return{ok:false,data:{error:'Kategori, lokasi, dan tanggal wajib diisi'}};
     if(new Date(t.date)>new Date())return{ok:false,data:{error:'Tanggal tidak boleh di masa depan'}};
-    const it={id:uid(),type:t.type,title:t.title,category:t.category,location:t.location,date:t.date,description:t.description||'',owner:user.id,ownerName:user.name,status:'terbuka'};
+    const it={id:uid(),type:t.type,title:t.title,category:t.category,location:t.location,date:t.date,description:t.description||'',photo:t.photo||'',owner:user.id,ownerName:user.name,status:'terbuka'};
     db.items.unshift(it);sdb(db);return{ok:true,data:it}}
   const mItem=p.match(/^\/items\/(\d+)$/); if(mItem&&method==='GET'){const it=db.items.find(i=>i.id==mItem[1]); if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}};
     const claims=user&&user.id===it.owner?db.claims.filter(c=>c.itemId==it.id):undefined; return{ok:true,data:{...it,claims}}}
   const mClaim=p.match(/^\/items\/(\d+)\/claim$/); if(mClaim&&method==='POST'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const it=db.items.find(i=>i.id==mClaim[1]);
     if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}}; if(it.owner===user.id)return{ok:false,data:{error:'Anda tidak dapat mengklaim laporan sendiri'}};
     if(it.status==='selesai')return{ok:false,data:{error:'Laporan ini sudah selesai'}}; const msg=(body&&body.message)||''; if(msg.length<10)return{ok:false,data:{error:'Pesan klaim minimal 10 karakter'}};
-    db.claims.push({itemId:it.id,from:user.name,message:msg});sdb(db);return{ok:true,data:{ok:true}}}
+    db.claims.push({itemId:it.id,from:user.name,message:msg,photo:(body&&body.photo)||''});sdb(db);return{ok:true,data:{ok:true}}}
   const mRes=p.match(/^\/items\/(\d+)\/resolve$/); if(mRes&&method==='PATCH'){if(!user)return{ok:false,data:{error:'Silakan masuk terlebih dahulu'}};const it=db.items.find(i=>i.id==mRes[1]);
     if(!it)return{ok:false,data:{error:'Laporan tidak ditemukan'}}; if(it.owner!==user.id)return{ok:false,data:{error:'Hanya pembuat laporan yang dapat menandai selesai'}};
     it.status='selesai';sdb(db);return{ok:true,data:it}}
@@ -152,15 +162,35 @@ async function api(p,m='GET',b){
 }
 function say(id,res,okText){const e=$(id);e.className='msg '+(res.ok?'ok':'err');e.textContent=res.ok?okText:res.data.error}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Upload foto: dikompres di browser sebelum disimpan ke D1/localStorage */
+async function photoData(input){
+  const f=input.files&&input.files[0]; if(!f)return '';
+  if(!f.type.startsWith('image/'))throw new Error('File harus berupa gambar');
+  if(f.size>8*1024*1024)throw new Error('Ukuran foto maksimal 8 MB');
+  const raw=await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>bad(new Error('Gagal membaca foto'));r.readAsDataURL(f)});
+  const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>bad(new Error('Format foto tidak didukung'));i.src=raw});
+  const make=(max,q)=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+  let out=make(900,.72);
+  for(const [max,q] of [[700,.62],[520,.55]]){if(out.length<=700000)break;out=make(max,q)}
+  if(out.length>900000)throw new Error('Foto terlalu besar, coba foto lain');
+  return out;
+}
+function previewPhoto(inputId,boxId){const input=$(inputId),box=$(boxId);
+  input.onchange=()=>{box.innerHTML='';const f=input.files&&input.files[0];
+    if(f&&f.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='Pratinjau foto';box.appendChild(img)}}}
+previewPhoto('rep-photo','rep-photo-preview');previewPhoto('claim-photo','claim-photo-preview');
 async function loadItems(){const qs=new URLSearchParams({q:$('search-q').value,type:$('filter-type').value,category:$('filter-category').value});
   const {data}=await api('/items?'+qs);
   if(!qs.get('q')&&!qs.get('type')&&!qs.get('category'))$('stat-items').textContent=data.length;
-  $('items-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}" id="item-${i.id}"><div><strong>${esc(i.title)}</strong><br>
+  $('items-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}" id="item-${i.id}">${i.photo?`<img class="thumb" src="${esc(i.photo)}" alt="Foto ${esc(i.title)}">`:''}<div><strong>${esc(i.title)}</strong><br>
   <small>${esc(i.category)} di ${esc(i.location)}, ${esc(i.date)}</small></div><span class="badge ${i.status==='selesai'?'selesai':i.type}">${i.status==='selesai'?'Selesai':i.type==='hilang'?'Hilang':'Ditemukan'}</span>
   <button class="btn-detail" onclick="openItem(${i.id})">Lihat detail</button></div>`).join(''):'<p id="empty-msg">Belum ada laporan yang cocok. Coba kata kunci lain atau buat laporan baru.</p>'}
 async function openItem(id){const {data:i}=await api('/items/'+id);current=i;$('detail-msg').textContent='';
   $('detail-body').innerHTML=`<h2 id="detail-title">${esc(i.title)}</h2><p id="detail-info">${i.type==='hilang'?'Hilang':'Ditemukan'} - ${esc(i.category)} - ${esc(i.location)} - ${esc(i.date)}<br>Dilaporkan oleh ${esc(i.ownerName)}. Status: <b id="detail-status">${i.status}</b></p><p>${esc(i.description)}</p>`+
-  (i.claims?`<h3>Klaim masuk</h3>${i.claims.length?i.claims.map(c=>`<p class="claim-row"><b>${esc(c.from)}</b>: ${esc(c.message)}</p>`).join(''):'<p>Belum ada klaim.</p>'}`:'');
+  (i.photo?`<img class="detail-photo" src="${esc(i.photo)}" alt="Foto ${esc(i.title)}">`:'')+
+  (i.claims?`<h3>Klaim masuk</h3>${i.claims.length?i.claims.map(c=>`<p class="claim-row"><b>${esc(c.from)}</b>: ${esc(c.message)}${c.photo?`<img class="claim-photo" src="${esc(c.photo)}" alt="Foto bukti dari ${esc(c.from)}">`:''}</p>`).join(''):'<p>Belum ada klaim.</p>'}`:'');
   $('resolve-btn').classList.toggle('hidden',!i.claims);$('claim-box').classList.toggle('hidden',!!i.claims);show('detail')}
 $('nav-home').onclick=()=>{show('home');loadItems()};$('nav-report').onclick=()=>show('report');
 $('nav-login').onclick=()=>show('login');$('nav-register').onclick=()=>show('register');
@@ -169,9 +199,18 @@ $('search-btn').onclick=loadItems;
 $('reg-submit').onclick=async()=>say('reg-msg',await api('/register','POST',{name:$('reg-name').value,email:$('reg-email').value,password:$('reg-password').value}),'Akun berhasil dibuat. Silakan masuk.');
 $('login-submit').onclick=async()=>{const r=await api('/login','POST',{email:$('login-email').value,password:$('login-password').value});
   say('login-msg',r,'Berhasil masuk');if(r.ok){token=r.data.token;localStorage.setItem('token',token);setTimeout(()=>{show('home');loadItems()},600)}};
-$('rep-submit').onclick=async()=>{const r=await api('/items','POST',{type:$('rep-type').value,title:$('rep-title').value,category:$('rep-category').value,location:$('rep-location').value,date:$('rep-date').value,description:$('rep-desc').value});
-  say('rep-msg',r,'Laporan berhasil dikirim')};
-$('claim-submit').onclick=async()=>say('detail-msg',await api('/items/'+current.id+'/claim','POST',{message:$('claim-message').value}),'Klaim terkirim ke pelapor');
+$('rep-submit').onclick=async()=>{
+  let photo='';try{photo=await photoData($('rep-photo'))}catch(e){$('rep-msg').className='msg err';$('rep-msg').textContent=e.message;return}
+  const r=await api('/items','POST',{type:$('rep-type').value,title:$('rep-title').value,category:$('rep-category').value,location:$('rep-location').value,date:$('rep-date').value,description:$('rep-desc').value,photo});
+  say('rep-msg',r,'Laporan berhasil dikirim');
+  if(r.ok){$('rep-photo').value='';$('rep-photo-preview').innerHTML='';loadItems()}
+};
+$('claim-submit').onclick=async()=>{
+  let photo='';try{photo=await photoData($('claim-photo'))}catch(e){$('detail-msg').className='msg err';$('detail-msg').textContent=e.message;return}
+  const r=await api('/items/'+current.id+'/claim','POST',{message:$('claim-message').value,photo});
+  say('detail-msg',r,'Klaim terkirim ke pelapor');
+  if(r.ok){$('claim-photo').value='';$('claim-photo-preview').innerHTML=''}
+};
 $('resolve-btn').onclick=async()=>{const r=await api('/items/'+current.id+'/resolve','PATCH');say('detail-msg',r,'Laporan ditandai selesai');if(r.ok)openItem(current.id)};
 show('home');loadItems();
 </script></body></html>
